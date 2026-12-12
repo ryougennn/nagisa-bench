@@ -70,5 +70,22 @@
   "has_code": true,
   "errors": [],
   "dir": "runs/gpt-6.3-astra/1"
+ },
+ {
+  "slug": "qwen4-35b-a3b-ap-abliterated",
+  "sample": 1,
+  "date": "2026-12-11",
+  "submission": {
+   "model": "llama.cpp/Qwen4-35B-A3B-AP-Abliterated-Q6_K-noPLE-Q8_0-PLE",
+   "harness": "omp (oh-my-pi) 19.5.1",
+   "features": "Furukawa Nagisa (CLANNAD): chestnut bob with flicked-out ends, face-framing side locks, two long ahoge loops, red hair pins at her left temple; big amber eyes with star highlights, thin brows, blush, and a canvas-drawn mouth redrawn per frame by userData.face for blink (0-1) and smile (0-1). Uniform: cream jacket with white sailor collar and double red stripes, navy turtleneck, four front buttons, crest patch on the left chest, red-striped cuffs, navy pleated skirt, white knee-high socks, brown loafers. Look: MeshToonMaterial with a 4-step cel ramp plus inverted-hull ink outlines on every part. Rig: rigid ball-jointed parts (joint spheres at shoulders, elbows, wrists, knees, ankles) on the required THREE.Bone hierarchy with zero rest rotations; no skinning.",
+   "effort": "xhigh",
+   "settings": "omp 19.5.1 on Windows, otherwise default config; active model role pinned :xhigh (defaultThinkingLevel high); previews rendered in the harness headless Chromium against scene.html?t=...; three.js r170 from the stage's CDN importmap; no other overrides.",
+   "web access off": "no",
+   "submitted by": "Kartoffel0"
+  },
+  "task_sha256": "5c88eec2ffe3",
+  "has_code": true,
+  "dir": "runs/qwen4-35b-a3b-ap-abliterated/1"
  }
 ]
