@@ -1,0 +1,17 @@
+{
+ "slug": "gpt-6.3-astra",
+ "sample": 1,
+ "date": "2026-12-11",
+ "submission": {
+  "model": "GPT-6.3 Astra",
+  "harness": "Codex desktop (codex-cli 0.177.1)",
+  "features": "Twin arched ahoge, layered chestnut bob and red clip, amber eyes with animated lids, smile and blush, striped sailor collar, school crest, box pleats and loafers. Skinned body, clothing and outlines with shoulder-driven collar folds.",
+  "effort": "persistent",
+  "settings": "Persistent mode on Windows. Adapted from my static model in the same session. Only the supplied Three.js CDN imports were used for preview.",
+  "web access off": "no",
+  "submitted by": "Sirus"
+ },
+ "task_sha256": "5c88eec2ffe3",
+ "has_code": true,
+ "errors": []
+}
