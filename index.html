@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nagisa Bench — 古河 渚 3D LLM Benchmark</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M31 20 C22 4 14 7 18 22 M33 20 C42 4 50 7 46 22' fill='none' stroke='%239b4f44' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M8 44 C7 27 17 18 32 18 C47 18 57 27 56 44 C55 54 46 58 32 58 C18 58 9 54 8 44 Z' fill='%23ffbfd1' stroke='%237c5258' stroke-width='3'/%3E%3Cellipse cx='23' cy='38' rx='2.5' ry='5' fill='%235a383c'/%3E%3Cellipse cx='41' cy='38' rx='2.5' ry='5' fill='%235a383c'/%3E%3Cellipse cx='16' cy='43' rx='4.2' ry='2.2' fill='%23ff8da8' opacity='.75'/%3E%3Cellipse cx='48' cy='43' rx='4.2' ry='2.2' fill='%23ff8da8' opacity='.75'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* CLANNAD / Key Spring Hill & Nagisa Palette */
+    --sky-top: #d8eeff;
+    --sky-mid: #eef6ff;
+    --sakura-wash: #fff2f6;
+    --cream-paper: #fffaf4;
+    --card-bg: rgba(255, 253, 250, 0.92);
+    --card-solid: #fffdfa;
+
+    /* Nagisa Uniform & Hair Accents */
+    --blazer-cream: #faeac0;
+    --blazer-gold: #e6c678;
+    --sailor-crimson: #cf5267;
+    --sailor-crimson-soft: #f5b9c5;
+    --hikarizaka-navy: #33436e;
+    --hikarizaka-navy-soft: #576894;
+    --nagisa-chestnut: #9a5143;
+
+    /* Dango Daikazoku Pastels */
+    --dango-pink: #ffbfd1;
+    --dango-cream: #ffebb0;
+    --dango-mint: #c2edd1;
+    --dango-sky: #bce2ff;
+    --dango-lavender: #e1cdfc;
+    --dango-peach: #f9cbb4;
+
+    /* Text & Borders */
+    --ink: #4a353b;
+    --ink-soft: #7b6168;
+    --ink-muted: #9c8289;
+    --border-soft: #f1dce2;
+    --border-warm: #ebd7c5;
+
+    /* Semantic Status */
+    --ok-bg: #e7f8ee;
+    --ok-ink: #2c7a52;
+    --ok-border: #bfe8cf;
+    --bad-bg: #ffecef;
+    --bad-ink: #b83c53;
+    --bad-border: #f7c3ce;
+
+    /* Radii & Shadows */
+    --radius-xl: 26px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+    --shadow-soft: 0 10px 30px rgba(155, 102, 122, 0.11), 0 2px 8px rgba(155, 102, 122, 0.06);
+    --shadow-hover: 0 18px 36px rgba(185, 102, 128, 0.18), 0 4px 12px rgba(155, 102, 122, 0.09);
+    --shadow-dango: 0 6px 14px rgba(132, 85, 98, 0.14);
+
+    --font-display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Quicksand", system-ui, sans-serif;
+    --font-body: "Nunito", "M PLUS Rounded 1c", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--cream-paper);
+  }
+
+  body {
+    margin: 0;
+    font: 16px/1.62 var(--font-body);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255, 249, 224, 0.85) 0%, rgba(255, 249, 224, 0) 36%),
+      radial-gradient(circle at 88% 12%, rgba(255, 214, 229, 0.55) 0%, rgba(255, 214, 229, 0) 34%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 19%, var(--sakura-wash) 44%, var(--cream-paper) 72%, #fff3f6 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Soft atmospheric canvas for CLANNAD light orbs (光の玉) & sakura petals */
+  #clannad-sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Hikarizaka Sailor Collar Top Double-Stripe Trim */
+  .sailor-trim {
+    position: relative;
+    z-index: 3;
+    height: 11px;
+    background: #fffdfb;
+    border-bottom: 2.5px solid var(--sailor-crimson);
+    box-shadow: inset 0 2.5px 0 0 var(--sailor-crimson), 0 3px 12px rgba(173, 82, 104, 0.10);
+  }
+
+  .page {
+    position: relative;
+    z-index: 2;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 1.1rem 1.25rem 0;
+  }
+
+  /* Top subtle utility ribbon */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .school-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.34rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 253, 250, 0.82);
+    border: 1.5px solid rgba(207, 82, 103, 0.22);
+    color: var(--hikarizaka-navy);
+    font: 700 0.78rem/1 var(--font-display);
+    letter-spacing: 0.03em;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 3px 10px rgba(85, 108, 155, 0.08);
+  }
+
+  .school-tag .star {
+    color: #e3a73b;
+    font-size: 0.9rem;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.82rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-soft);
+    background: rgba(255, 253, 250, 0.86);
+    color: var(--ink-soft);
+    font: 700 0.78rem/1 var(--font-display);
+    cursor: pointer;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+
+  .pill-btn:hover {
+    transform: translateY(-1.5px);
+    border-color: var(--sailor-crimson-soft);
+    background: #fff;
+    color: var(--sailor-crimson);
+    box-shadow: 0 5px 14px rgba(207, 82, 103, 0.12);
+  }
+
+  .pill-btn[aria-pressed="false"] {
+    opacity: 0.72;
+  }
+
+  .squish-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.36rem 0.78rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 241, 246, 0.9);
+    border: 1.5px solid #f7c5d5;
+    color: #b44b66;
+    font: 700 0.78rem/1 var(--font-display);
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.28s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .squish-badge.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Hero Section */
+  .hero {
+    text-align: center;
+    padding: 0.6rem 0 1.4rem;
+    position: relative;
+  }
+
+  .dango-family-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0.45rem;
+    margin: 0 auto 0.55rem;
+    min-height: 112px;
+    padding-top: 16px;
+    user-select: none;
+  }
+
+  .dango-unit {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transform-origin: center bottom;
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), filter 0.2s;
+    filter: drop-shadow(0 6px 10px rgba(138, 86, 104, 0.15));
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dango-unit:hover {
+    transform: translateY(-4px) scale(1.05);
+  }
+
+  .dango-unit:focus-visible {
+    outline: 2.5px solid var(--sailor-crimson);
+    outline-offset: 4px;
+    border-radius: 18px;
+  }
+
+  .dango-unit.squish {
+    animation: dangoSquish 0.52s cubic-bezier(.28,1.55,.45,1);
+  }
+
+  @keyframes dangoSquish {
+    0%   { transform: scale(1, 1) translateY(0); }
+    24%  { transform: scale(1.22, 0.78) translateY(5px); }
+    52%  { transform: scale(0.91, 1.12) translateY(-10px); }
+    76%  { transform: scale(1.05, 0.95) translateY(1px); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+
+  .dango-float-1 { animation: gentleBob 4.2s ease-in-out infinite; }
+  .dango-float-2 { animation: gentleBob 3.8s ease-in-out 0.4s infinite; }
+  .dango-float-3 { animation: gentleBob 4.5s ease-in-out 0.9s infinite; }
+
+  @keyframes gentleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .dango-pop {
+    position: absolute;
+    left: 50%;
+    top: -10px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    border: 1.5px solid #f5b9c8;
+    color: var(--sailor-crimson);
+    font: 700 0.78rem/1.1 var(--font-display);
+    box-shadow: 0 6px 16px rgba(185, 92, 120, 0.18);
+    pointer-events: none;
+    animation: popRise 1.15s ease-out forwards;
+    z-index: 10;
+  }
+
+  @keyframes popRise {
+    0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+    18%  { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+    75%  { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -34px) scale(0.94); }
+  }
+
+  .hero-kicker {
+    font: 700 0.85rem/1.2 var(--font-display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sailor-crimson);
+    margin: 0 0 0.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .hero-kicker::before,
+  .hero-kicker::after {
+    content: "✦";
+    font-size: 0.7rem;
+    color: #e3a73b;
+  }
+
+  h1.site-title {
+    margin: 0;
+    font: 800 clamp(2.35rem, 5vw, 3.45rem)/1.08 var(--font-display);
+    color: var(--hikarizaka-navy);
+    letter-spacing: -0.015em;
+    text-shadow: 0 3px 0 #fff, 0 8px 22px rgba(145, 165, 205, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .title-jp {
+    display: block;
+    margin: 0.32rem 0 1.2rem;
+    font: 700 0.96rem/1.4 var(--font-display);
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+  }
+
+  .title-jp .dango-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin: 0 0.35rem;
+    border: 1.5px solid rgba(115, 75, 84, 0.35);
+  }
+
+  /* Key Visual Novel Dialogue Box for Intro */
+  .vn-box-wrap {
+    max-width: 860px;
+    margin: 0 auto 1.35rem;
+    text-align: left;
+    position: relative;
+    padding-top: 14px;
+  }
+
+  .vn-nameplate {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: 1.35rem;
+    margin-bottom: -11px;
+    padding: 0.34rem 1.05rem;
+    border-radius: 14px 14px 6px 6px;
+    background: linear-gradient(180deg, #fffdf9 0%, #fff1f5 100%);
+    border: 2px solid #f0b9c8;
+    border-bottom-color: rgba(255, 250, 246, 0.9);
+    color: var(--hikarizaka-navy);
+    font: 800 0.88rem/1.1 var(--font-display);
+    box-shadow: 0 -2px 10px rgba(214, 130, 154, 0.12);
+  }
+
+  .vn-nameplate .sub-jp {
+    color: var(--sailor-crimson);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  .vn-box {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255, 253, 250, 0.93) 0%, rgba(255, 247, 249, 0.91) 100%);
+    border: 2px solid #f0c2cf;
+    border-radius: var(--radius-xl);
+    padding: 1.35rem 1.65rem 1.3rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-soft), inset 0 0 0 4px rgba(255, 255, 255, 0.72);
+  }
+
+  .vn-box::before,
+  .vn-box::after {
+    content: "✧";
+    position: absolute;
+    color: #e4a8b8;
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  .vn-box::before { top: 9px; right: 14px; }
+  .vn-box::after  { bottom: 9px; left: 14px; }
+
+  .vn-box p {
+    margin: 0;
+    font-size: 0.97rem;
+    color: var(--ink);
+  }
+
+  .vn-box p strong {
+    color: var(--hikarizaka-navy);
+    font-weight: 800;
+  }
+
+  .vn-advance {
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    color: var(--sailor-crimson);
+    font-size: 0.74rem;
+    animation: vnBlink 1.35s ease-in-out infinite;
+    user-select: none;
+  }
+
+  @keyframes vnBlink {
+    0%, 100% { transform: translateY(0); opacity: 0.9; }
+    50% { transform: translateY(3px); opacity: 0.35; }
+  }
+
+  /* Task Script Drawer & Kit Actions */
+  .hero-actions {
+    max-width: 860px;
+    margin: 0 auto 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .action-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .cute-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1.2rem;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--border-soft);
+    background: #fffdfb;
+    color: var(--hikarizaka-navy);
+    font: 700 0.9rem/1 var(--font-display);
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(155, 102, 122, 0.10);
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .cute-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--sailor-crimson-soft);
+    box-shadow: 0 9px 20px rgba(185, 102, 128, 0.16);
+    background: #fff;
+  }
+
+  .cute-btn.primary {
+    background: linear-gradient(180deg, #fff5d8 0%, var(--blazer-cream) 100%);
+    border-color: var(--blazer-gold);
+    color: #5c4223;
+  }
+
+  .cute-btn.primary:hover {
+    border-color: #d6ac53;
+    background: linear-gradient(180deg, #fff9e6 0%, #fce8b2 100%);
+  }
+
+  .cute-btn .chevron {
+    display: inline-block;
+    transition: transform 0.22s ease;
+    font-size: 0.75rem;
+    color: var(--sailor-crimson);
+  }
+
+  .cute-btn[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .task-drawer {
+    display: none;
+    text-align: left;
+    background: rgba(255, 253, 250, 0.94);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-soft);
+    animation: drawerFade 0.24s ease-out;
+  }
+
+  .task-drawer.open {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .ref-media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @keyframes drawerFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .ref-card {
+    background: linear-gradient(180deg, #fff8fa 0%, #fffdf9 100%);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 0.7rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ref-card-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font: 700 0.8rem/1 var(--font-display);
+    color: var(--sailor-crimson);
+    margin-bottom: 0.55rem;
+  }
+
+  .ref-img-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 12px rgba(120, 75, 92, 0.14);
+    background: #dfe8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 310px;
+  }
+
+  .ref-img-frame.chroma {
+    background: #01ab3f;
+  }
+
+  .ref-img-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ref-caption {
+    margin: 0.5rem 0 0;
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .task-script-wrap h3 {
+    margin: 0 0 0.55rem;
+    font: 800 0.95rem/1.2 var(--font-display);
+    color: var(--hikarizaka-navy);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  pre#prompt {
+    margin: 0;
+    white-space: pre-wrap;
+    background: #fff;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid var(--border-warm);
+    border-radius: var(--radius-md);
+    font: 0.83rem/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: #4c3b40;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 660px) {
+    .ref-media-grid {
+      grid-template-columns: 1fr;
+    }
+    .ref-img-frame {
+      height: 260px;
+    }
+  }
+
+  /* Filter & Stats Ribbon */
+  .gallery-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.8rem 1.1rem;
+    margin: 0.4rem 0 1.6rem;
+    background: rgba(255, 253, 250, 0.85);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(155, 102, 122, 0.07);
+  }
+
+  .stats-cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    font: 700 0.86rem/1 var(--font-display);
+    color: var(--hikarizaka-navy);
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.34rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background: #fff5f8;
+    border: 1px solid #f4cfd9;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .sort-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.34rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, #fff9ea 0%, #fceec7 100%);
+    border: 1px solid #ead298;
+    color: #6a4d24;
+    font: 700 0.78rem/1 var(--font-display);
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.82rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-soft);
+    background: #fff;
+    color: var(--ink-soft);
+    font: 700 0.8rem/1 var(--font-display);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--sailor-crimson-soft);
+    color: var(--sailor-crimson);
+    transform: translateY(-1px);
+  }
+
+  .filter-pill.active {
+    background: var(--hikarizaka-navy);
+    border-color: var(--hikarizaka-navy);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(51, 67, 110, 0.22);
+  }
+
+  .filter-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(90, 56, 60, 0.35);
+    flex-shrink: 0;
+  }
+
+  /* Unified Runs Gallery */
+  #models {
+    display: block;
+  }
+
+  .runs-gallery {
+    background: rgba(255, 253, 250, 0.74);
+    border: 1.5px solid rgba(241, 214, 222, 0.92);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem 1.35rem 1.45rem;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(6px);
+  }
+
+  .model-dango-icon {
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 3px rgba(132, 85, 98, 0.16));
+  }
+
+  /* Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.15rem;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-solid);
+    border: 2px solid #f2dbe2;
+    border-radius: var(--radius-lg);
+    padding: 0.58rem;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(152, 98, 118, 0.08);
+    transition: transform 0.22s cubic-bezier(.34,1.56,.64,1), box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+  }
+
+  .card:hover:not(:disabled) {
+    transform: translateY(-5px);
+    border-color: #e89cb1;
+    box-shadow: var(--shadow-hover);
+  }
+
+  .card:focus-visible {
+    outline: 3px solid var(--sailor-crimson);
+    outline-offset: 2px;
+  }
+
+  .card:disabled {
+    cursor: default;
+    opacity: 0.82;
+  }
+
+  .card-media {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(180deg, #e2edf6 0%, #d4e3ef 100%);
+    border: 1.5px solid rgba(196, 212, 228, 0.7);
+  }
+
+  .card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .card:hover:not(:disabled) .card-media img {
+    transform: scale(1.035);
+  }
+
+  .card-media .none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    height: 100%;
+    color: var(--ink-muted);
+    font: 700 0.86rem/1.2 var(--font-display);
+    background: repeating-linear-gradient(
+      -45deg,
+      #fff7f9,
+      #fff7f9 12px,
+      #fff1f5 12px,
+      #fff1f5 24px
+    );
+  }
+
+  .card-badges {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    pointer-events: none;
+  }
+
+  .sample-tag {
+    padding: 0.22rem 0.58rem;
+    border-radius: var(--radius-pill);
+    background: rgba(51, 67, 110, 0.84);
+    color: #fff;
+    font: 800 0.74rem/1 var(--font-display);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 6px rgba(32, 43, 74, 0.2);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--radius-pill);
+    font: 700 0.73rem/1 var(--font-display);
+    backdrop-filter: blur(4px);
+  }
+
+  .status-pill.ok {
+    background: rgba(235, 250, 241, 0.94);
+    color: var(--ok-ink);
+    border: 1px solid var(--ok-border);
+  }
+
+  .status-pill.bad {
+    background: rgba(255, 236, 240, 0.95);
+    color: var(--bad-ink);
+    border: 1px solid var(--bad-border);
+  }
+
+  .stage-hover-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    padding: 0.34rem 0.86rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 253, 250, 0.95);
+    border: 1.5px solid var(--sailor-crimson-soft);
+    color: var(--sailor-crimson);
+    font: 800 0.78rem/1 var(--font-display);
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(173, 75, 102, 0.22);
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+  }
+
+  .card:hover:not(:disabled) .stage-hover-pill,
+  .card:focus-visible:not(:disabled) .stage-hover-pill {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .card-meta {
+    padding: 0.68rem 0.36rem 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .model-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.28rem 0.68rem 0.28rem 0.46rem;
+    border-radius: var(--radius-pill);
+    background: var(--badge-bg, #fff2f6);
+    border: 1.5px solid var(--badge-border, #f4c6d4);
+    color: var(--badge-ink, var(--hikarizaka-navy));
+    font: 800 0.84rem/1.1 var(--font-display);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .model-badge span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vote-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.26rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, #fff9ea 0%, #fceec7 100%);
+    border: 1.5px solid #ead298;
+    color: #6a4d24;
+    font: 800 0.78rem/1 var(--font-display);
+    flex-shrink: 0;
+  }
+
+  .vote-pill.pending {
+    background: #fff7f9;
+    border-color: #f2dbe2;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.34rem;
+    align-items: center;
+  }
+
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.52rem;
+    border-radius: var(--radius-pill);
+    background: #fff5f8;
+    border: 1px solid #f3dce3;
+    color: var(--ink-soft);
+    font: 700 0.72rem/1.15 var(--font-display);
+  }
+
+  .meta-chip.effort {
+    background: #fff9eb;
+    border-color: #efe0b4;
+    color: #7c5c29;
+  }
+
+  .meta-chip.submitter {
+    background: #f5f8ff;
+    border-color: #dce6fa;
+    color: var(--hikarizaka-navy-soft);
+  }
+
+  .meta-date {
+    margin-left: auto;
+    font: 700 0.72rem/1 var(--font-display);
+    color: var(--ink-muted);
+    padding-left: 0.25rem;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: rgba(255, 253, 250, 0.88);
+    border: 2px dashed var(--border-soft);
+    border-radius: var(--radius-xl);
+    color: var(--ink-soft);
+    font: 700 1rem/1.5 var(--font-display);
+  }
+
+  /* 3D Stage Viewer Dialog */
+  dialog#viewer {
+    width: min(94vw, 1340px);
+    height: min(91vh, 860px);
+    padding: 0;
+    border: 2.5px solid #f0c2cf;
+    border-radius: var(--radius-xl);
+    background: #fffdfb;
+    color: var(--ink);
+    box-shadow: 0 28px 70px rgba(68, 45, 62, 0.34);
+    overflow: hidden;
+  }
+
+  dialog#viewer::backdrop {
+    background: radial-gradient(circle at center, rgba(255, 238, 245, 0.58), rgba(45, 52, 82, 0.62));
+    backdrop-filter: blur(6px);
+  }
+
+  dialog#viewer[open] {
+    display: flex;
+    flex-direction: column;
+    animation: modalPop 0.22s cubic-bezier(.34,1.4,.64,1);
+  }
+
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .viewer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    background: linear-gradient(180deg, #fffdfb 0%, #fff4f7 100%);
+    border-top: 3px solid var(--sailor-crimson);
+    border-bottom: 2px solid var(--border-soft);
+    box-shadow: inset 0 2px 0 0 #fff, inset 0 4.5px 0 0 rgba(207, 82, 103, 0.28);
+    flex-shrink: 0;
+  }
+
+  .viewer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  #viewer-title {
+    font: 800 0.96rem/1.25 var(--font-display);
+    color: var(--hikarizaka-navy);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .modal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.82rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-soft);
+    background: #fff;
+    color: var(--hikarizaka-navy);
+    font: 700 0.8rem/1 var(--font-display);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .modal-btn:hover {
+    border-color: var(--sailor-crimson-soft);
+    color: var(--sailor-crimson);
+    background: #fff8fa;
+  }
+
+  .modal-btn[aria-pressed="true"] {
+    background: var(--blazer-cream);
+    border-color: var(--blazer-gold);
+    color: #5c4223;
+  }
+
+  .modal-btn.close-btn {
+    background: #fff0f4;
+    border-color: #f3bccb;
+    color: var(--sailor-crimson);
+  }
+
+  .modal-btn.close-btn:hover {
+    background: var(--sailor-crimson);
+    border-color: var(--sailor-crimson);
+    color: #fff;
+  }
+
+  .viewer-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  .stage-pane {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    background: #dfe8f0;
+  }
+
+  dialog#viewer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .stage-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 253, 250, 0.85);
+    border: 1px solid rgba(207, 82, 103, 0.22);
+    color: var(--hikarizaka-navy);
+    font: 700 0.74rem/1 var(--font-display);
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
+  /* Side-by-side Reference PiP inside 3D viewer */
+  .ref-pip {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 168px;
+    background: rgba(255, 253, 250, 0.94);
+    border: 2px solid #f0c2cf;
+    border-radius: 16px;
+    padding: 0.45rem;
+    box-shadow: 0 12px 28px rgba(51, 67, 110, 0.22);
+    backdrop-filter: blur(6px);
+    display: none;
+    z-index: 4;
+  }
+
+  .ref-pip.open {
+    display: block;
+    animation: drawerFade 0.2s ease-out;
+  }
+
+  .ref-pip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    font: 700 0.72rem/1 var(--font-display);
+    color: var(--sailor-crimson);
+  }
+
+  .ref-pip img {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+  }
+
+  dialog#viewer aside {
+    width: 380px;
+    overflow-y: auto;
+    padding: 1rem;
+    background: linear-gradient(180deg, #fffcf8 0%, #fff6f9 100%);
+    border-left: 2px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .aside-card {
+    background: #fff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 0.85rem 0.95rem;
+    box-shadow: 0 4px 12px rgba(155, 102, 122, 0.06);
+  }
+
+  .aside-heading {
+    margin: 0 0 0.45rem;
+    font: 800 0.84rem/1.2 var(--font-display);
+    color: var(--hikarizaka-navy);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #features {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .giscus-empty {
+    text-align: center;
+    padding: 1rem 0.6rem;
+    color: var(--ink-muted);
+    font: 700 0.84rem/1.5 var(--font-display);
+  }
+
+  .giscus-empty svg {
+    display: block;
+    margin: 0 auto 0.45rem;
+  }
+
+  @media (max-width: 860px) {
+    .viewer-body { flex-direction: column; }
+    dialog#viewer aside {
+      width: auto;
+      height: 42%;
+      border-left: 0;
+      border-top: 2px solid var(--border-soft);
+    }
+    .ref-pip { width: 122px; }
+  }
+
+  /* Dango Daikazoku Rolling Hill Footer */
+  .dango-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 3.4rem;
+    padding-top: 1rem;
+    text-align: center;
+  }
+
+  .footer-hill-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .footer-hill-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 92px;
+    max-height: 145px;
+  }
+
+  .footer-body {
+    background: linear-gradient(180deg, #e5f5d9 0%, #d8eeca 100%);
+    padding: 0.4rem 1.25rem 2.2rem;
+    color: #53694e;
+  }
+
+  .footer-parade {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: -54px;
+    margin-bottom: 0.7rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .footer-quote {
+    margin: 0 0 0.35rem;
+    font: 800 0.94rem/1.4 var(--font-display);
+    color: #466047;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #627b60;
+  }
+
+  .footer-sub a {
+    color: #3f5885;
+    font-weight: 700;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 0.85rem 0.85rem 0; }
+    .vn-box { padding: 1.15rem 1.1rem 1.15rem; }
+    .dango-family-stage { gap: 0.15rem; transform: scale(0.92); }
+    .runs-gallery { padding: 1rem 0.95rem 1.15rem; }
+    .viewer-bar { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dango-float-1, .dango-float-2, .dango-float-3, .vn-advance {
+      animation: none !important;
+    }
+    .card, .cute-btn, .pill-btn, .dango-unit {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="clannad-sky" aria-hidden="true"></canvas>
+<div class="sailor-trim" aria-hidden="true"></div>
+
+<div class="page">
+  <header>
+    <div class="top-bar">
+      <div class="school-tag">
+        <span class="star">★</span>
+        <span>Hikarizaka High School · 光坂高校 演劇部</span>
+      </div>
+      <div class="top-controls">
+        <span class="squish-badge" id="squish-counter" aria-live="polite">🍡 0 dango pats</span>
+        <button class="pill-btn" id="toggle-ambiance" type="button" aria-pressed="true" title="Toggle drifting sakura petals &amp; CLANNAD light orbs">
+          <span aria-hidden="true">🌸</span>
+          <span id="ambiance-label">Sakura &amp; Light Orbs: On</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <!-- Interactive Dango Daikazoku Family -->
+      <div class="dango-family-stage" aria-label="Interactive Dango Daikazoku family — click a dango to squish it">
+        <!-- Sky-Blue Dango -->
+        <button class="dango-unit dango-float-1" type="button" data-quote="だんご♪" aria-label="Pat sky-blue dango">
+          <svg width="74" height="64" viewBox="0 0 100 84" aria-hidden="true">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#bce2ff" stroke="#765660" stroke-width="3.2"/>
+            <path d="M22 65 C34 73 66 73 78 65 C70 72 30 72 22 65 Z" fill="#9bcbf2" opacity="0.7"/>
+            <ellipse cx="36" cy="27" rx="11" ry="5.5" transform="rotate(-14 36 27)" fill="#ffffff" opacity="0.65"/>
+            <ellipse cx="36" cy="48" rx="3.5" ry="7.2" fill="#593c42"/>
+            <ellipse cx="64" cy="48" rx="3.5" ry="7.2" fill="#593c42"/>
+            <ellipse cx="25" cy="56" rx="6.5" ry="3.4" fill="#ff9fb6" opacity="0.65"/>
+            <ellipse cx="75" cy="56" rx="6.5" ry="3.4" fill="#ff9fb6" opacity="0.65"/>
+          </svg>
+        </button>
+
+        <!-- Butter-Cream Mama Dango with Baby Lavender Dango stacked on top -->
+        <button class="dango-unit dango-float-2" type="button" data-quote="だんご大家族♥" aria-label="Pat butter-cream dango and baby lavender dango">
+          <svg width="88" height="96" viewBox="0 0 110 120" aria-hidden="true">
+            <!-- Big Butter-Cream Dango -->
+            <path d="M12 88 C10 58 24 41 55 41 C86 41 100 58 98 88 C97 105 82 112 55 112 C28 112 13 105 12 88 Z" fill="#ffebb0" stroke="#7c5b53" stroke-width="3.2"/>
+            <path d="M23 99 C36 108 74 108 87 99 C76 107 34 107 23 99 Z" fill="#f2d282" opacity="0.68"/>
+            <ellipse cx="37" cy="56" rx="11" ry="5.5" transform="rotate(-15 37 56)" fill="#ffffff" opacity="0.65"/>
+            <!-- Gentle happy smiling arc eyes -->
+            <path d="M34 80 Q40 73 46 80" fill="none" stroke="#5d3f3d" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M64 80 Q70 73 76 80" fill="none" stroke="#5d3f3d" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="27" cy="88" rx="7" ry="3.5" fill="#ff9cb2" opacity="0.68"/>
+            <ellipse cx="83" cy="88" rx="7" ry="3.5" fill="#ff9cb2" opacity="0.68"/>
+            <!-- Baby Lavender Dango on top -->
+            <path d="M35 37 C34 22 42 13 55 13 C68 13 76 22 75 37 C74 44 67 48 55 48 C43 48 36 44 35 37 Z" fill="#e1cdfc" stroke="#765660" stroke-width="2.8"/>
+            <ellipse cx="47" cy="21" rx="6" ry="3" transform="rotate(-12 47 21)" fill="#ffffff" opacity="0.65"/>
+            <ellipse cx="48" cy="33" rx="2.3" ry="4.5" fill="#593c42"/>
+            <ellipse cx="62" cy="33" rx="2.3" ry="4.5" fill="#593c42"/>
+            <ellipse cx="42" cy="37" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.7"/>
+            <ellipse cx="68" cy="37" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.7"/>
+          </svg>
+        </button>
+
+        <!-- Centerpiece: Nagisa Pink Dango with Twin Arched Ahoge & Red Hairclip! -->
+        <button class="dango-unit dango-float-3" type="button" data-quote="えいえいおー！" aria-label="Pat Nagisa pink dango with twin ahoge">
+          <svg width="106" height="106" viewBox="0 0 120 120" aria-hidden="true">
+            <!-- Nagisa's iconic twin arched ahoge antennae -->
+            <path d="M58 34 C44 6 24 10 34 38" fill="none" stroke="#9a5143" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M62 34 C76 6 96 10 86 38" fill="none" stroke="#9a5143" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Main Pink Dango Body -->
+            <path d="M14 84 C12 53 27 33 60 33 C93 33 108 53 106 84 C105 103 88 111 60 111 C32 111 15 103 14 84 Z" fill="#ffbfd1" stroke="#7c5258" stroke-width="3.3"/>
+            <path d="M26 97 C40 107 80 107 94 97 C82 106 38 106 26 97 Z" fill="#f39cb5" opacity="0.62"/>
+            <ellipse cx="42" cy="49" rx="13" ry="6.2" transform="rotate(-14 42 49)" fill="#ffffff" opacity="0.68"/>
+            <!-- Tiny Red Hairclip on right side (Nagisa's detail!) -->
+            <rect x="81" y="49" width="13" height="5" rx="2.5" transform="rotate(28 87.5 51.5)" fill="#d64b62" stroke="#7c3543" stroke-width="1.5"/>
+            <!-- Iconic Dango Eyes -->
+            <ellipse cx="44" cy="73" rx="4.2" ry="8.5" fill="#59383e"/>
+            <ellipse cx="76" cy="73" rx="4.2" ry="8.5" fill="#59383e"/>
+            <circle cx="42.5" cy="69" r="1.5" fill="#fff" opacity="0.85"/>
+            <circle cx="74.5" cy="69" r="1.5" fill="#fff" opacity="0.85"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="30" cy="83" rx="8" ry="4" fill="#ff7fa0" opacity="0.62"/>
+            <ellipse cx="90" cy="83" rx="8" ry="4" fill="#ff7fa0" opacity="0.62"/>
+          </svg>
+        </button>
+
+        <!-- Matcha-Mint Dango -->
+        <button class="dango-unit dango-float-1" type="button" data-quote="あんぱん！" aria-label="Pat matcha-mint dango">
+          <svg width="78" height="68" viewBox="0 0 100 84" aria-hidden="true">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#c2edd1" stroke="#65605a" stroke-width="3.2"/>
+            <path d="M22 65 C34 73 66 73 78 65 C70 72 30 72 22 65 Z" fill="#9cd9b3" opacity="0.68"/>
+            <ellipse cx="36" cy="27" rx="11" ry="5.5" transform="rotate(-14 36 27)" fill="#ffffff" opacity="0.65"/>
+            <ellipse cx="36" cy="48" rx="3.5" ry="7.2" fill="#523f3d"/>
+            <ellipse cx="64" cy="48" rx="3.5" ry="7.2" fill="#523f3d"/>
+            <ellipse cx="25" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.65"/>
+            <ellipse cx="75" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.65"/>
+          </svg>
+        </button>
+
+        <!-- Warm Furukawa Bakery Peach-Anpan Dango -->
+        <button class="dango-unit dango-float-2" type="button" data-quote="古河パン♪" aria-label="Pat Furukawa Bakery peach dango">
+          <svg width="70" height="60" viewBox="0 0 100 84" aria-hidden="true">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#f9cbb4" stroke="#7c5650" stroke-width="3.2"/>
+            <path d="M22 65 C34 73 66 73 78 65 C70 72 30 72 22 65 Z" fill="#ebb095" opacity="0.65"/>
+            <ellipse cx="36" cy="27" rx="11" ry="5.5" transform="rotate(-14 36 27)" fill="#ffffff" opacity="0.6"/>
+            <ellipse cx="36" cy="48" rx="3.5" ry="7.2" fill="#593c3c"/>
+            <ellipse cx="64" cy="48" rx="3.5" ry="7.2" fill="#593c3c"/>
+            <ellipse cx="25" cy="56" rx="6.5" ry="3.4" fill="#ff8fa8" opacity="0.65"/>
+            <ellipse cx="75" cy="56" rx="6.5" ry="3.4" fill="#ff8fa8" opacity="0.65"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="hero-kicker">CLANNAD · Subjective 3D LLM Benchmark</p>
+      <h1 class="site-title">Nagisa Bench</h1>
+      <p class="title-jp">
+        古河 渚 3Dモデル評価ギャラリー
+        <span class="dango-dot" style="background: var(--dango-pink);"></span>
+        だんご大家族
+        <span class="dango-dot" style="background: var(--dango-cream);"></span>
+        Three.js Turntable
+      </p>
+
+      <!-- Key Visual Novel Dialogue Box -->
+      <div class="vn-box-wrap">
+        <div class="vn-nameplate">
+          <span>古河 渚</span>
+          <span class="sub-jp">· About This Benchmark</span>
+        </div>
+        <div class="vn-box">
+          <p>
+            Each sample is one fresh session of a coding agent (Claude Code, Codex CLI, Antigravity, …) given the same task to sculpt <strong>Furukawa Nagisa</strong> from <em>CLANNAD</em> in Three.js — with web access off and no human help or retries. The agent may run and look at its own work. It writes only the character, rigged; the stage (camera, lights, turntable, orbit controls, and one shared animation with a wave, a bow, a knee lift, blinking and a smile) is the same template for everyone, and the page blocks every external asset. Code is used untouched and failures are shown. Click any card to spin the scene live, compare with the reference, and vote with 👍 or leave a comment (GitHub account needed).
+          </p>
+          <span class="vn-advance" aria-hidden="true">▼</span>
+        </div>
+      </div>
+
+      <!-- Drama Club Script (Task) & Download Kit -->
+      <div class="hero-actions">
+        <div class="action-row">
+          <button class="cute-btn primary" id="task-toggle" type="button" aria-expanded="false" aria-controls="task-drawer">
+            <span aria-hidden="true">📜</span>
+            <span>Read the Task &amp; Reference Sheet</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <a class="cute-btn" href="nagisa-kit.zip" download>
+            <span aria-hidden="true">🎀</span>
+            <span>Download Benchmark Kit</span>
+          </a>
+        </div>
+
+        <div class="task-drawer" id="task-drawer">
+          <div class="ref-media-grid">
+            <div class="ref-card">
+              <div class="ref-card-label">🌸 Reference Sheet</div>
+              <div class="ref-img-frame chroma">
+                <img src="kit/reference.png" alt="Furukawa Nagisa official reference image given to models" loading="lazy">
+              </div>
+              <p class="ref-caption">kit/reference.png — given to every agent</p>
+            </div>
+            <div class="ref-card">
+              <div class="ref-card-label">🎬 Reference Animation</div>
+              <div class="ref-img-frame">
+                <img src="kit/skeleton-animation.gif" alt="Reference rig animation showing wave, bow, knee lift, blinking, and smile" loading="lazy">
+              </div>
+              <p class="ref-caption">Shared test animation — wave, bow, knee lift, blink &amp; smile</p>
+            </div>
+          </div>
+          <div class="task-script-wrap">
+            <h3><span aria-hidden="true">🎭</span> 演劇部の台本 · kit/TASK.md</h3>
+            <pre id="prompt">loading…</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <div class="gallery-toolbar" id="toolbar" hidden>
+      <div class="stats-cluster" id="stats"></div>
+      <div class="toolbar-right">
+        <div class="filter-pills" id="filters" role="group" aria-label="Filter by model"></div>
+      </div>
+    </div>
+    <div id="models"></div>
+  </main>
+</div>
+
+<!-- Dango Daikazoku Rolling Hill Footer -->
+<footer class="dango-footer">
+  <div class="footer-hill-wrap">
+    <svg class="footer-hill-svg" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,78 C240,14 480,12 720,58 C980,108 1220,24 1440,54 L1440,130 L0,130 Z" fill="#eef8e4" opacity="0.72"/>
+      <path d="M0,92 C310,32 610,110 930,62 C1170,26 1320,58 1440,76 L1440,130 L0,130 Z" fill="#e5f5d9"/>
+    </svg>
+    <div class="footer-body">
+      <div class="footer-parade" aria-hidden="true">
+        <button class="dango-unit" type="button" data-quote="なかよし♪" aria-label="Pat footer pink dango">
+          <svg width="46" height="38" viewBox="0 0 100 84">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#ffbfd1" stroke="#7c5258" stroke-width="3.6"/>
+            <ellipse cx="36" cy="48" rx="3.8" ry="7.4" fill="#593c42"/><ellipse cx="64" cy="48" rx="3.8" ry="7.4" fill="#593c42"/>
+            <ellipse cx="24" cy="56" rx="6.5" ry="3.4" fill="#ff89a6" opacity="0.7"/><ellipse cx="76" cy="56" rx="6.5" ry="3.4" fill="#ff89a6" opacity="0.7"/>
+          </svg>
+        </button>
+        <button class="dango-unit" type="button" data-quote="ふわっ♪" aria-label="Pat footer butter dango">
+          <svg width="52" height="44" viewBox="0 0 100 84">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#ffebb0" stroke="#7c5b53" stroke-width="3.6"/>
+            <path d="M30 48 Q36 41 42 48 M58 48 Q64 41 70 48" fill="none" stroke="#5d3f3d" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="24" cy="56" rx="6.5" ry="3.4" fill="#ff9cb2" opacity="0.7"/><ellipse cx="76" cy="56" rx="6.5" ry="3.4" fill="#ff9cb2" opacity="0.7"/>
+          </svg>
+        </button>
+        <button class="dango-unit" type="button" data-quote="だんご〜" aria-label="Pat footer sky dango">
+          <svg width="42" height="35" viewBox="0 0 100 84">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#bce2ff" stroke="#765660" stroke-width="3.6"/>
+            <ellipse cx="36" cy="48" rx="3.8" ry="7.4" fill="#593c42"/><ellipse cx="64" cy="48" rx="3.8" ry="7.4" fill="#593c42"/>
+            <ellipse cx="24" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.7"/><ellipse cx="76" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.7"/>
+          </svg>
+        </button>
+        <button class="dango-unit" type="button" data-quote="ぽよん♪" aria-label="Pat footer mint dango">
+          <svg width="48" height="40" viewBox="0 0 100 84">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#c2edd1" stroke="#65605a" stroke-width="3.6"/>
+            <ellipse cx="36" cy="48" rx="3.8" ry="7.4" fill="#523f3d"/><ellipse cx="64" cy="48" rx="3.8" ry="7.4" fill="#523f3d"/>
+            <ellipse cx="24" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.7"/><ellipse cx="76" cy="56" rx="6.5" ry="3.4" fill="#ff9bb2" opacity="0.7"/>
+          </svg>
+        </button>
+        <button class="dango-unit" type="button" data-quote="おやすみ…" aria-label="Pat footer lavender dango">
+          <svg width="40" height="34" viewBox="0 0 100 84">
+            <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#e1cdfc" stroke="#765660" stroke-width="3.6"/>
+            <path d="M30 50 Q36 55 42 50 M58 50 Q64 55 70 50" fill="none" stroke="#593c42" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="24" cy="56" rx="6.5" ry="3.4" fill="#ff9eb5" opacity="0.7"/><ellipse cx="76" cy="56" rx="6.5" ry="3.4" fill="#ff9eb5" opacity="0.7"/>
+          </svg>
+        </button>
+      </div>
+      <p class="footer-quote">だんご、だんご、だんご、だんご、だんご大家族 ♪</p>
+      <p class="footer-sub">
+        Nagisa Bench · Subjective 3D modeling benchmark inspired by Key's <em>CLANNAD</em> ·
+        <a href="nagisa-kit.zip" download>Download submission kit</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- 3D Turntable Stage Modal -->
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <form method="dialog" class="viewer-bar">
+    <div class="viewer-title-wrap">
+      <svg width="28" height="24" viewBox="0 0 100 84" aria-hidden="true" style="flex-shrink:0">
+        <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#ffbfd1" stroke="#7c5258" stroke-width="4.5"/>
+        <ellipse cx="36" cy="48" rx="4.2" ry="8" fill="#593c42"/>
+        <ellipse cx="64" cy="48" rx="4.2" ry="8" fill="#593c42"/>
+        <ellipse cx="24" cy="56" rx="7" ry="3.6" fill="#ff84a2" opacity="0.7"/>
+        <ellipse cx="76" cy="56" rx="7" ry="3.6" fill="#ff84a2" opacity="0.7"/>
+      </svg>
+      <span id="viewer-title"></span>
+    </div>
+    <div class="viewer-actions">
+      <button type="button" class="modal-btn" id="ref-toggle" aria-pressed="false" title="Show Furukawa Nagisa reference sheet alongside the 3D model">
+        🌸 Reference
+      </button>
+      <a id="viewer-code" class="modal-btn" target="_blank" rel="noopener">📄 character.js</a>
+      <button class="modal-btn close-btn">Close ✕</button>
+    </div>
+  </form>
+  <!-- model-written JS: sandboxed, no same-origin access to this page -->
+  <div class="viewer-body">
+    <div class="stage-pane">
+      <iframe id="frame" sandbox="allow-scripts" title="Live scene"></iframe>
+      <div class="stage-hint">🖱️ Drag to orbit · Scroll to zoom</div>
+      <div class="ref-pip" id="ref-pip">
+        <div class="ref-pip-head">
+          <span>🌸 Reference</span>
+          <span>Nagisa</span>
+        </div>
+        <img src="kit/reference.png" alt="Furukawa Nagisa reference">
+      </div>
+    </div>
+    <aside>
+      <div class="aside-card" id="features-card">
+        <h3 class="aside-heading"><span>✨</span> Model's Self-Reported Features</h3>
+        <p id="features"></p>
+      </div>
+      <div class="aside-card">
+        <h3 class="aside-heading"><span>💬</span> Votes &amp; Comments</h3>
+        <div id="comments" aria-label="Votes and comments"></div>
+      </div>
+    </aside>
+  </div>
+</dialog>
+
+<script>
+// Votes and comments via giscus (GitHub Discussions). Fill these in from https://giscus.app
+const GISCUS = { repo: "", repoId: "", category: "", categoryId: "" };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// Safe groupBy helper (works even on older browsers without Map.groupBy)
+function groupBy(items, keyFn) {
+  const map = new Map();
+  for (const item of items) {
+    const k = keyFn(item);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(item);
+  }
+  return map;
+}
+
+// Dango Daikazoku palette cycled across model badges
+const DANGO_PALETTE = [
+  { body: "#ffbfd1", shade: "#f39cb5", stroke: "#7c5258", ahoge: true,  badgeBg: "#fff1f6", badgeBorder: "#f3c1d0", badgeInk: "#8a364e" },
+  { body: "#bce2ff", shade: "#9bcbf2", stroke: "#6c5664", ahoge: false, badgeBg: "#eef7ff", badgeBorder: "#bdddf8", badgeInk: "#2e5480" },
+  { body: "#ffebb0", shade: "#f2d282", stroke: "#7c5b53", ahoge: false, badgeBg: "#fff8e4", badgeBorder: "#ebd28c", badgeInk: "#6d4e1f" },
+  { body: "#c2edd1", shade: "#9cd9b3", stroke: "#625e58", ahoge: false, badgeBg: "#eefbf2", badgeBorder: "#b8e5c8", badgeInk: "#2b6b49" },
+  { body: "#e1cdfc", shade: "#cab0f2", stroke: "#715568", ahoge: false, badgeBg: "#f6f0ff", badgeBorder: "#d8c3f7", badgeInk: "#573c85" },
+  { body: "#f9cbb4", shade: "#ebb095", stroke: "#7c5650", ahoge: false, badgeBg: "#fff3ec", badgeBorder: "#f2c6b0", badgeInk: "#854832" },
+];
+
+function miniDangoSVG(palette, size = 38) {
+  const ahoge = palette.ahoge
+    ? `<path d="M48 16 C39 1 28 3 34 18 M52 16 C61 1 72 3 66 18" fill="none" stroke="#9a5143" stroke-width="3.6" stroke-linecap="round"/>`
+    : "";
+  return `<svg class="model-dango-icon" width="${size}" height="${Math.round(size * 0.88)}" viewBox="0 0 100 88" aria-hidden="true">
+    ${ahoge}
+    <path d="M12 60 C10 34 23 18 50 18 C77 18 90 34 88 60 C87 75 73 81 50 81 C27 81 13 75 12 60 Z" fill="${palette.body}" stroke="${palette.stroke}" stroke-width="3.4"/>
+    <path d="M22 69 C34 77 66 77 78 69 C70 76 30 76 22 69 Z" fill="${palette.shade}" opacity="0.65"/>
+    <ellipse cx="36" cy="31" rx="10" ry="5" transform="rotate(-14 36 31)" fill="#fff" opacity="0.65"/>
+    <ellipse cx="36" cy="52" rx="3.6" ry="7.2" fill="#593c42"/>
+    <ellipse cx="64" cy="52" rx="3.6" ry="7.2" fill="#593c42"/>
+    <ellipse cx="25" cy="60" rx="6.5" ry="3.4" fill="#ff92ad" opacity="0.68"/>
+    <ellipse cx="75" cy="60" rx="6.5" ry="3.4" fill="#ff92ad" opacity="0.68"/>
+  </svg>`;
+}
+
+function worriedDangoSVG() {
+  return `<svg width="46" height="38" viewBox="0 0 100 84" aria-hidden="true">
+    <path d="M12 56 C10 30 23 14 50 14 C77 14 90 30 88 56 C87 71 73 77 50 77 C27 77 13 71 12 56 Z" fill="#ffe1e9" stroke="#8a5a64" stroke-width="3.4"/>
+    <path d="M30 44 L40 49 L30 54 M70 44 L60 49 L70 54" fill="none" stroke="#69424b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M77 20 C77 20 84 29 84 34 A7 7 0 0 1 70 34 C70 29 77 20 77 20 Z" fill="#9fd6ff" stroke="#5b84a8" stroke-width="2.2"/>
+  </svg>`;
+}
+
+// Task drawer toggle
+const taskToggle = document.getElementById("task-toggle");
+const taskDrawer = document.getElementById("task-drawer");
+taskToggle.addEventListener("click", () => {
+  const open = taskDrawer.classList.toggle("open");
+  taskToggle.setAttribute("aria-expanded", String(open));
+});
+
+// Load TASK.md
+fetch("kit/TASK.md")
+  .then(r => r.text())
+  .then(t => { document.getElementById("prompt").textContent = t; })
+  .catch(() => { document.getElementById("prompt").textContent = "Could not load kit/TASK.md."; });
+
+// Interactive Dango Squish + Floating Speech Bubbles
+let squishCount = 0;
+const squishCounterEl = document.getElementById("squish-counter");
+const EXTRA_QUOTES = ["だんご♪", "えいえいおー！", "あんぱん！", "だんご大家族♥", "演劇部！", "ぽよん♪", "光坂高校♪"];
+
+document.addEventListener("click", e => {
+  const dango = e.target.closest(".dango-unit");
+  if (!dango) return;
+  dango.classList.remove("squish");
+  void dango.offsetWidth;
+  dango.classList.add("squish");
+
+  squishCount += 1;
+  squishCounterEl.textContent = `🍡 ${squishCount} dango pat${squishCount === 1 ? "" : "s"}`;
+  squishCounterEl.classList.add("visible");
+
+  const pop = document.createElement("span");
+  pop.className = "dango-pop";
+  pop.textContent = squishCount % 4 === 0
+    ? EXTRA_QUOTES[squishCount % EXTRA_QUOTES.length]
+    : (dango.dataset.quote || "だんご♪");
+  dango.appendChild(pop);
+  pop.addEventListener("animationend", () => pop.remove());
+});
+
+// Render Unified Vote-Sorted Gallery & Filters
+let allRuns = [];
+let activeFilter = "all";
+let currentViewerDir = null;
+const liveVotes = new Map(); // dir -> 👍 count (populated live from giscus metadata when voting is enabled)
+
+function getVotes(r) {
+  if (liveVotes.has(r.dir)) return liveVotes.get(r.dir);
+  if (typeof r.votes === "number") return r.votes;
+  if (typeof r.thumbs_up === "number") return r.thumbs_up;
+  return null;
+}
+
+function sortRunsByVotes(runs) {
+  return [...runs].sort((a, b) => {
+    const va = getVotes(a);
+    const vb = getVotes(b);
+    if (va !== vb) return (vb ?? -1) - (va ?? -1);
+    const aClean = a.has_code && !a.errors?.length ? 1 : 0;
+    const bClean = b.has_code && !b.errors?.length ? 1 : 0;
+    if (aClean !== bClean) return bClean - aClean;
+    return a.slug.localeCompare(b.slug) || (a.sample - b.sample);
+  });
+}
+
+function renderCard(r, palette) {
+  const sub = r.submission || {};
+  const modelName = sub.model || r.slug;
+  const label = esc(`${r.slug} #${r.sample}` + (sub.model ? ` · ${[sub.model, sub.harness, sub.effort && sub.effort + " effort", sub.settings].filter(Boolean).join(", ")}` : ""));
+  const isBad = !r.has_code || Boolean(r.errors?.length);
+  const statusText = !r.has_code
+    ? "no character.js (refused?)"
+    : r.errors?.length
+      ? `${r.errors.length} console error${r.errors.length > 1 ? "s" : ""}`
+      : "ran clean";
+  const statusPill = `<span class="status-pill ${isBad ? "bad" : "ok"}">${isBad ? "⚠" : "✦"} ${esc(statusText)}</span>`;
+  const pic = r.has_code && "errors" in r
+    ? `<img src="${esc(r.dir)}/shot.png" alt="Screenshot of ${label}" loading="lazy">`
+    : `<div class="none">${worriedDangoSVG()}<span>${r.has_code ? "no screenshot yet" : "no scene"}</span></div>`;
+  const hoverPill = r.has_code
+    ? `<span class="stage-hover-pill">✨ Spin Live 3D Stage</span>`
+    : "";
+
+  const votes = getVotes(r);
+  const voteBadge = votes !== null
+    ? `<span class="vote-pill" title="${votes} thumbs up">👍 ${votes}</span>`
+    : `<span class="vote-pill pending" title="Sorted by 👍 once voting is connected">👍 —</span>`;
+
+  const effortText = sub.effort
+    ? (sub.effort === "effort not given" ? sub.effort : `${sub.effort} effort`)
+    : "";
+
+  return `<button class="card" type="button" data-dir="${esc(r.dir)}" data-label="${label}" data-features="${esc(sub.features || "")}" ${r.has_code ? "" : "disabled"}>
+    <div class="card-media">
+      ${pic}
+      <div class="card-badges">
+        <span class="sample-tag">#${r.sample}</span>
+        ${statusPill}
+      </div>
+      ${hoverPill}
+    </div>
+    <div class="card-meta">
+      <div class="card-title-row">
+        <span class="model-badge" title="${esc(modelName)}" style="--badge-bg:${palette.badgeBg};--badge-border:${palette.badgeBorder};--badge-ink:${palette.badgeInk};">
+          ${miniDangoSVG(palette, 20)}
+          <span>${esc(modelName)}</span>
+        </span>
+        ${voteBadge}
+      </div>
+      <div class="card-tags">
+        ${effortText ? `<span class="meta-chip effort">${esc(effortText)}</span>` : ""}
+        ${sub.harness ? `<span class="meta-chip">${esc(sub.harness)}</span>` : ""}
+        ${sub.settings && sub.settings !== "default" ? `<span class="meta-chip">${esc(sub.settings)}</span>` : ""}
+        ${sub["submitted by"] ? `<span class="meta-chip submitter">by ${esc(sub["submitted by"])}</span>` : ""}
+        <span class="meta-date">${esc(r.date)}</span>
+      </div>
+    </div>
+  </button>`;
+}
+
+function renderGallery() {
+  const modelsEl = document.getElementById("models");
+  const visibleRuns = activeFilter === "all"
+    ? allRuns
+    : allRuns.filter(r => r.slug === activeFilter);
+
+  if (!visibleRuns.length) {
+    modelsEl.innerHTML = `<div class="empty-state">${worriedDangoSVG()}<p>No runs yet! Be the first to sculpt Nagisa.</p></div>`;
+    return;
+  }
+
+  const allSlugs = [...groupBy(allRuns, r => r.slug).keys()];
+  const sorted = sortRunsByVotes(visibleRuns);
+
+  modelsEl.innerHTML = `<section class="runs-gallery">
+    <div class="grid">
+      ${sorted.map(r => {
+        const idx = Math.max(0, allSlugs.indexOf(r.slug)) % DANGO_PALETTE.length;
+        return renderCard(r, DANGO_PALETTE[idx]);
+      }).join("")}
+    </div>
+  </section>`;
+}
+
+function renderToolbar() {
+  const toolbar = document.getElementById("toolbar");
+  const statsEl = document.getElementById("stats");
+  const filtersEl = document.getElementById("filters");
+  if (!allRuns.length) {
+    toolbar.hidden = true;
+    return;
+  }
+  toolbar.hidden = false;
+  const bySlug = groupBy(allRuns, r => r.slug);
+  const slugs = [...bySlug.keys()];
+  const cleanCount = allRuns.filter(r => r.has_code && (!r.errors || r.errors.length === 0)).length;
+  const hasVotes = allRuns.some(r => getVotes(r) !== null);
+
+  statsEl.innerHTML = `
+    <span class="stat-chip">🍡 <strong>${slugs.length}</strong> model${slugs.length > 1 ? "s" : ""}</span>
+    <span class="stat-chip">🎭 <strong>${allRuns.length}</strong> run${allRuns.length > 1 ? "s" : ""}</span>
+    <span class="stat-chip">✦ <strong>${cleanCount}</strong> clean</span>
+    <span class="sort-pill" title="${hasVotes ? "Sorted by 👍 votes" : "Runs will sort by 👍 once voting is connected"}">👍 ${hasVotes ? "Sorted by votes" : "Vote sort ready"}</span>
+  `;
+
+  if (slugs.length <= 1) {
+    filtersEl.innerHTML = "";
+    return;
+  }
+
+  filtersEl.innerHTML = [
+    `<button type="button" class="filter-pill ${activeFilter === "all" ? "active" : ""}" data-filter="all">All models</button>`,
+    ...slugs.map((slug, idx) => {
+      const p = DANGO_PALETTE[idx % DANGO_PALETTE.length];
+      const name = bySlug.get(slug).find(r => r.submission?.model)?.submission.model || slug;
+      return `<button type="button" class="filter-pill ${activeFilter === slug ? "active" : ""}" data-filter="${esc(slug)}">
+        <span class="filter-dot" style="background:${p.body}"></span>
+        <span>${esc(name)}</span>
+      </button>`;
+    })
+  ].join("");
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const btn = e.target.closest(".filter-pill");
+  if (!btn) return;
+  activeFilter = btn.dataset.filter;
+  renderToolbar();
+  renderGallery();
+});
+
+fetch("results.json")
+  .then(r => r.json())
+  .then(runs => {
+    allRuns = Array.isArray(runs) ? runs : [];
+    renderToolbar();
+    renderGallery();
+  })
+  .catch(() => {
+    document.getElementById("models").innerHTML = `<div class="empty-state">${worriedDangoSVG()}<p>Could not load results.json.</p></div>`;
+  });
+
+// Modal Viewer
+const viewer = document.getElementById("viewer");
+const frame = document.getElementById("frame");
+const featuresEl = document.getElementById("features");
+const featuresCard = document.getElementById("features-card");
+const comments = document.getElementById("comments");
+const refToggle = document.getElementById("ref-toggle");
+const refPip = document.getElementById("ref-pip");
+
+refToggle.addEventListener("click", () => {
+  const open = refPip.classList.toggle("open");
+  refToggle.setAttribute("aria-pressed", String(open));
+});
+
+document.getElementById("models").addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (!card || card.disabled) return;
+  currentViewerDir = card.dataset.dir;
+  frame.src = card.dataset.dir + "/scene.html";
+  document.getElementById("viewer-title").textContent = card.dataset.label;
+  document.getElementById("viewer-code").href = card.dataset.dir + "/character.js";
+  if (card.dataset.features) {
+    featuresEl.textContent = card.dataset.features;
+    featuresCard.hidden = false;
+  } else {
+    featuresEl.textContent = "";
+    featuresCard.hidden = true;
+  }
+  loadComments(card.dataset.dir);
+  viewer.showModal();
+});
+
+viewer.addEventListener("close", () => {
+  currentViewerDir = null;
+  frame.src = "about:blank";  // stop the WebGL scene
+  refPip.classList.remove("open");
+  refToggle.setAttribute("aria-pressed", "false");
+});
+
+// Capture live 👍 vote counts emitted by giscus when configured
+addEventListener("message", e => {
+  if (e.origin !== "https://giscus.app" || !currentViewerDir) return;
+  const disc = e.data?.giscus?.discussion;
+  if (!disc) return;
+  const thumbs = disc.reactions?.THUMBS_UP?.count ?? disc.reactionCount;
+  if (typeof thumbs === "number" && liveVotes.get(currentViewerDir) !== thumbs) {
+    liveVotes.set(currentViewerDir, thumbs);
+    renderToolbar();
+    renderGallery();
+  }
+});
+
+// Allow clicking modal backdrop to close
+viewer.addEventListener("click", e => {
+  if (e.target === viewer) viewer.close();
+});
+
+// one discussion per run, titled by its folder (e.g. "runs/gpt-5/1"); 👍 on it is the vote
+function loadComments(dir) {
+  comments.replaceChildren();
+  if (!GISCUS.repo) {
+    comments.innerHTML = `<div class="giscus-empty">
+      ${miniDangoSVG(DANGO_PALETTE[0], 42)}
+      <div>Voting &amp; comments aren't set up yet.<br><span style="font-weight:600;font-size:0.78rem;">Configure giscus in index.html to enable 👍 votes!</span></div>
+    </div>`;
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.crossOrigin = "anonymous";
+  s.async = true;
+  Object.entries({
+    repo: GISCUS.repo, "repo-id": GISCUS.repoId, category: GISCUS.category, "category-id": GISCUS.categoryId,
+    mapping: "specific", term: dir, strict: "1", "reactions-enabled": "1", "emit-metadata": "1",
+    "input-position": "top", theme: "light", lang: "en", loading: "lazy",
+  }).forEach(([k, v]) => s.setAttribute("data-" + k, v));
+  comments.append(s);
+}
+
+// CLANNAD Atmospheric Canvas: Glowing Light Orbs (光の玉) + Drifting Sakura Petals (桜吹雪)
+(() => {
+  const canvas = document.getElementById("clannad-sky");
+  const ctx = canvas.getContext("2d");
+  const toggleBtn = document.getElementById("toggle-ambiance");
+  const labelEl = document.getElementById("ambiance-label");
+  const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let enabled = !prefersReduced;
+  let rafId = 0;
+  let w = 0, h = 0;
+
+  const ORB_COLORS = [
+    [255, 245, 204], // golden Hikari no Tama
+    [255, 214, 232], // sakura glow
+    [214, 238, 255], // spring sky orb
+    [255, 255, 248], // pure white light orb
+  ];
+
+  const orbs = [];
+  const petals = [];
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth;
+    h = innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seedParticles() {
+    orbs.length = 0;
+    petals.length = 0;
+    const orbCount = w < 640 ? 12 : 20;
+    const petalCount = w < 640 ? 10 : 18;
+
+    for (let i = 0; i < orbCount; i++) {
+      orbs.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 7 + Math.random() * 17,
+        vy: -(0.14 + Math.random() * 0.28),
+        vx: (Math.random() - 0.5) * 0.18,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.012 + Math.random() * 0.016,
+        color: ORB_COLORS[i % ORB_COLORS.length],
+      });
+    }
+
+    for (let i = 0; i < petalCount; i++) {
+      petals.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 6 + Math.random() * 6.5,
+        vx: 0.35 + Math.random() * 0.55,
+        vy: 0.42 + Math.random() * 0.52,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.025,
+        sway: Math.random() * Math.PI * 2,
+        tint: Math.random() > 0.4 ? "#ffc8da" : "#ffdbe8",
+        alpha: 0.45 + Math.random() * 0.35,
+      });
+    }
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.scale(1, 0.72 + Math.sin(p.sway * 1.4) * 0.25);
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.tint;
+    const s = p.size;
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.bezierCurveTo(s * 0.85, -s * 0.75, s * 0.9, s * 0.55, 0, s);
+    ctx.bezierCurveTo(-s * 0.9, s * 0.55, -s * 0.85, -s * 0.75, 0, -s);
+    // characteristic tiny sakura notch
+    ctx.moveTo(0, -s * 0.65);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function frameStep() {
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw drifting CLANNAD light orbs (光の玉)
+    for (const o of orbs) {
+      o.y += o.vy;
+      o.x += o.vx + Math.sin(o.phase) * 0.16;
+      o.phase += o.speed;
+      if (o.y < -o.r * 2) { o.y = h + o.r * 2; o.x = Math.random() * w; }
+      if (o.x < -o.r * 2) o.x = w + o.r * 2;
+      if (o.x > w + o.r * 2) o.x = -o.r * 2;
+
+      const pulse = 0.42 + 0.32 * Math.sin(o.phase);
+      const [r, g, b] = o.color;
+      const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${pulse * 0.95})`);
+      grad.addColorStop(0.38, `rgba(${r}, ${g}, ${b}, ${pulse * 0.68})`);
+      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw drifting sakura petals
+    for (const p of petals) {
+      p.sway += 0.022;
+      p.x += p.vx + Math.sin(p.sway) * 0.42;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+      if (p.x > w + 20) { p.x = -20; p.y = Math.random() * h; }
+      drawPetal(p);
+    }
+
+    if (enabled) rafId = requestAnimationFrame(frameStep);
+  }
+
+  function syncToggleUI() {
+    toggleBtn.setAttribute("aria-pressed", String(enabled));
+    labelEl.textContent = enabled ? "Sakura & Light Orbs: On" : "Sakura & Light Orbs: Off";
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    enabled = !enabled;
+    syncToggleUI();
+    if (enabled) {
+      rafId = requestAnimationFrame(frameStep);
+    } else {
+      cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, w, h);
+    }
+  });
+
+  addEventListener("resize", () => { resize(); seedParticles(); });
+  resize();
+  seedParticles();
+  syncToggleUI();
+  if (enabled) rafId = requestAnimationFrame(frameStep);
+})();
+</script>
+</body>
+</html>
