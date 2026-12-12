@@ -36,6 +36,24 @@
   "dir": "runs/claude-opus-5-5/1"
  },
  {
+  "slug": "gemini-4-carbon",
+  "sample": 1,
+  "date": "2026-12-11",
+  "submission": {
+   "model": "Gemini 4 Carbon",
+   "harness": "Google Antigravity 1.5.16",
+   "features": "Chestnut-brown layered shoulder-length bob with glossy anime halo sheen, twin long looping ahoge antenna strands, asymmetric right side-swept hair wing, and left crimson double hair clip; Key-style anime face with large golden-amber eyes, cheek blush strokes, and animated eyelids/lashes/open smile; cream 4-button blazer with white double-crimson-striped sailor collar and rectangular back flap, dark navy mock-turtleneck inner shirt, left-chest school crest shield, waist pocket flaps, and white/crimson striped cuffs; 24-fold navy pleated mini skirt, white calf-high socks, and brown penny loafers; mixed rig (skinned neck, turtleneck, sailor collar, blazer, sleeves/cuffs, pleated skirt, legs, and socks; rigid head, face, hair, hands, and loafers) with cel shading and inverted-hull ink outlines.",
+   "effort": "high",
+   "settings": "Model selection: Gemini 4 Carbon (High) (effort 1.00); Linux sandboxed terminal; Nano Banana 3 image-generator subagent enabled for 3D turnaround/composition study from reference.png; built-in webview browser subagent enabled for local preview inspection",
+   "web access off": "no",
+   "submitted by": "ryougen"
+  },
+  "task_sha256": "5c88eec2ffe3",
+  "has_code": true,
+  "errors": [],
+  "dir": "runs/gemini-4-carbon/1"
+ },
+ {
   "slug": "gpt-6.3-astra",
   "sample": 1,
   "date": "2026-12-11",
