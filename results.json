@@ -16,5 +16,23 @@
   "has_code": true,
   "errors": [],
   "dir": "runs/claude-fable-5-2/1"
+ },
+ {
+  "slug": "claude-opus-5-5",
+  "sample": 1,
+  "date": "2026-12-11",
+  "submission": {
+   "model": "claude-opus-5-5",
+   "harness": "Claude Code 2.1.346",
+   "features": "Two thin antenna ahoge strands; short reddish-brown hair with spiky bangs and side locks flaring at the jaw; small red hair clip on her left; large amber-brown anime eyes drawn on a canvas face decal that is redrawn for blink and smile (blush, open-mouth smile); cream blazer with white sailor collar edged by two red stripes (square flap at the back), navy turtleneck dickey, four white buttons, blue/gold crest on the left chest, pocket flaps; white cuffs with red stripes; navy knife-pleated skirt; white knee socks; brown loafers with sole and strap. Toon shading (MeshToonMaterial with stepped gradients) and inverted-hull outlines. Mixed rig: torso/blazer, sleeves, legs and skirt are SkinnedMeshes on one skeleton with blended joint weights; head, hair, hands, neck and shoes are rigid parts on their bones.",
+   "effort": "high",
+   "settings": "Auto mode on; ponytail plugin turned off at session start (/ponytail off); otherwise unknown",
+   "web access off": "no",
+   "submitted by": "ryougen"
+  },
+  "task_sha256": "5c88eec2ffe3",
+  "has_code": true,
+  "errors": [],
+  "dir": "runs/claude-opus-5-5/1"
  }
 ]
