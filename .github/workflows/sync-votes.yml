@@ -1,0 +1,105 @@
+name: Sync 👍 Votes from Discussions
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  discussion:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  discussions: read
+
+concurrency:
+  group: sync-votes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch 👍 reaction counts from GitHub Discussions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CATEGORY_ID: DIC_kwDOWOm-484DNRC1
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          owner, name = os.environ["REPO"].split("/", 1)
+          token = os.environ["GITHUB_TOKEN"]
+          category_id = os.environ["CATEGORY_ID"]
+
+          query = """
+          query($owner: String!, $name: String!, $categoryId: ID!, $cursor: String) {
+            repository(owner: $owner, name: $name) {
+              discussions(first: 100, after: $cursor, categoryId: $categoryId) {
+                pageInfo { hasNextPage endCursor }
+                nodes {
+                  title
+                  reactions(content: THUMBS_UP) { totalCount }
+                }
+              }
+            }
+          }
+          """
+
+          votes = {}
+          cursor = None
+          while True:
+              payload = json.dumps({
+                  "query": query,
+                  "variables": {
+                      "owner": owner,
+                      "name": name,
+                      "categoryId": category_id,
+                      "cursor": cursor,
+                  },
+              }).encode()
+              req = urllib.request.Request(
+                  "https://api.github.com/graphql",
+                  data=payload,
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Content-Type": "application/json",
+                      "User-Agent": "nagisa-bench-sync-votes",
+                  },
+              )
+              with urllib.request.urlopen(req) as resp:
+                  body = json.loads(resp.read().decode())
+              if body.get("errors"):
+                  raise SystemExit(f"GraphQL errors: {body['errors']}")
+              disc = body["data"]["repository"]["discussions"]
+              for node in disc["nodes"]:
+                  title = (node.get("title") or "").strip()
+                  if title.startswith("runs/"):
+                      votes[title] = int(node["reactions"]["totalCount"])
+              if not disc["pageInfo"]["hasNextPage"]:
+                  break
+              cursor = disc["pageInfo"]["endCursor"]
+
+          out = json.dumps(dict(sorted(votes.items())), indent=2) + "\n"
+          with open("votes.json", "w", encoding="utf-8") as f:
+              f.write(out)
+          print(f"Synced {len(votes)} run discussion(s) to votes.json")
+          PY
+
+      - name: Commit votes.json if changed
+        run: |
+          if git status --porcelain votes.json | grep -q .; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add votes.json
+            git commit -m "Update votes.json"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No vote changes."
+          fi

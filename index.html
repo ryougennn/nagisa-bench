@@ -1553,7 +1553,12 @@
 
 <script>
 // Votes and comments via giscus (GitHub Discussions). Fill these in from https://giscus.app
-const GISCUS = { repo: "", repoId: "", category: "", categoryId: "" };
+const GISCUS = {
+  repo: "ryougennn/nagisa-bench",
+  repoId: "R_kgDOWOm-4w",
+  category: "Announcements",
+  categoryId: "DIC_kwDOWOm-484DNRC1",
+};
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -1645,13 +1650,15 @@ document.addEventListener("click", e => {
 let allRuns = [];
 let activeFilter = "all";
 let currentViewerDir = null;
-const liveVotes = new Map(); // dir -> 👍 count (populated live from giscus metadata when voting is enabled)
+const syncedVotes = new Map(); // dir -> 👍 count from votes.json
+const liveVotes = new Map();   // dir -> 👍 count updated live from giscus metadata
 
 function getVotes(r) {
   if (liveVotes.has(r.dir)) return liveVotes.get(r.dir);
+  if (syncedVotes.has(r.dir)) return syncedVotes.get(r.dir);
   if (typeof r.votes === "number") return r.votes;
   if (typeof r.thumbs_up === "number") return r.thumbs_up;
-  return null;
+  return GISCUS.repo ? 0 : null;
 }
 
 function sortRunsByVotes(runs) {
@@ -1686,7 +1693,7 @@ function renderCard(r, palette) {
 
   const votes = getVotes(r);
   const voteBadge = votes !== null
-    ? `<span class="vote-pill" title="${votes} thumbs up">👍 ${votes}</span>`
+    ? `<span class="vote-pill${votes === 0 ? " pending" : ""}" title="${votes} thumbs up">👍 ${votes}</span>`
     : `<span class="vote-pill pending" title="Sorted by 👍 once voting is connected">👍 —</span>`;
 
   const effortText = sub.effort
@@ -1792,10 +1799,17 @@ document.getElementById("filters").addEventListener("click", e => {
   renderGallery();
 });
 
-fetch("results.json")
-  .then(r => r.json())
-  .then(runs => {
+Promise.all([
+  fetch("results.json").then(r => r.json()),
+  fetch("votes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+])
+  .then(([runs, votes]) => {
     allRuns = Array.isArray(runs) ? runs : [];
+    if (votes && typeof votes === "object") {
+      for (const [dir, count] of Object.entries(votes)) {
+        if (typeof count === "number") syncedVotes.set(dir, count);
+      }
+    }
     renderToolbar();
     renderGallery();
   })
