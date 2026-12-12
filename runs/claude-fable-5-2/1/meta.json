@@ -1,0 +1,17 @@
+{
+ "slug": "claude-fable-5-2",
+ "sample": 1,
+ "date": "2026-12-11",
+ "submission": {
+  "model": "claude-fable-5-2",
+  "harness": "Claude Code 2.1.346 (CLI)",
+  "features": "Nagisa Furukawa in the Hikarizaka winter uniform: reddish-brown shoulder-length hair built from ~45 tapered locks (fringe in three masses, face-framing side strands, outward flips on her right) with the two long antenna ahoge and the red hair clip on her left; large amber-brown Key-style eyes, blush, tiny nose and mouth drawn on a canvas face texture that is redrawn for blink and smile; cream blazer with white sailor collar and two mitred red stripes (square back flap), navy turtleneck in the V, four white buttons, school crest on her left chest, pocket flaps, white cuffs with red bands; navy knife-pleated skirt; white knee socks; brown loafers. Toon shading (MeshToonMaterial with a two-step gradient map and per-material lit/shade colours) plus inverted-hull outlines. Rig: mixed. One skeleton and skinned meshes throughout; jacket torso, sleeves (elbow), legs (knee, ankle), socks and skirt (hips + upper legs) use blended skin weights, shoulders are ball joints inside the jacket, and hea",
+  "effort": "xhigh",
+  "settings": "Model set to Fable 5.2 with /model at the start of the session; effort level xhigh (CLAUDE_EFFORT and settings.json); auto permission mode; ponytail plugin switched off before the task; user's usual plugins and MCP servers were loaded but not used. Previews were screenshots from headless Chromium (SwiftShader), three.js loaded from the CDN only.",
+  "web access off": "no",
+  "submitted by": "ryougen"
+ },
+ "task_sha256": "5c88eec2ffe3",
+ "has_code": true,
+ "errors": []
+}

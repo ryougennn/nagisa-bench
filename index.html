@@ -1720,7 +1720,6 @@ function renderCard(r, palette) {
       <div class="card-tags">
         ${effortText ? `<span class="meta-chip effort">${esc(effortText)}</span>` : ""}
         ${sub.harness ? `<span class="meta-chip">${esc(sub.harness)}</span>` : ""}
-        ${sub.settings && sub.settings !== "default" ? `<span class="meta-chip">${esc(sub.settings)}</span>` : ""}
         ${sub["submitted by"] ? `<span class="meta-chip submitter">by ${esc(sub["submitted by"])}</span>` : ""}
         <span class="meta-date">${esc(r.date)}</span>
       </div>
