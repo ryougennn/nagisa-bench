@@ -36,6 +36,24 @@
   "dir": "runs/claude-opus-5-5/1"
  },
  {
+  "slug": "deepseek-v4.1-flash",
+  "sample": 1,
+  "date": "2026-12-14",
+  "submission": {
+   "model": "deepseek-v4.1-flash",
+   "harness": "OpenCode v2.3.0",
+   "features": "Chestnut-brown bob hair with two long antenna hair strands, red side hair clip, large amber anime eyes with highlights, cream sailor-style cardigan with white/red-striped sailor collar and cuffs, navy neckerchief/scarf, pleated navy skirt, school shield emblem, four pearl buttons, welt pockets, knee-high white socks, brown loafers. Mixed rig: skinned torso, sleeves, cuffs, scarf, skirt, legs and socks; rigid head, hair, face, hands and shoes attached to bones; toon shading with inverted-hull outlines; face function animates blink and smile.",
+   "effort": "max",
+   "settings": "OpenCode CLI (v2.3.0) on Windows; provider opencode-go; default tool set (web tools available but unused per task rules); no custom settings known.",
+   "web access off": "no",
+   "submitted by": "inf1425"
+  },
+  "task_sha256": "5c88eec2ffe3",
+  "has_code": true,
+  "errors": [],
+  "dir": "runs/deepseek-v4.1-flash/1"
+ },
+ {
   "slug": "gemini-4-carbon",
   "sample": 1,
   "date": "2026-12-11",
