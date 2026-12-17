@@ -90,6 +90,24 @@
   "dir": "runs/gpt-6.3-astra/1"
  },
  {
+  "slug": "mistral-5-nano",
+  "sample": 1,
+  "date": "2026-12-17",
+  "submission": {
+   "model": "mistralai/mistral-5-nano",
+   "harness": "Pi coding agent 1.10.0",
+   "features": "Chestnut bob with twin ahoge and large amber anime eyes; cream blazer with white sailor collar, navy/red piping, crest, buttons and pockets; navy pleated skirt; white knee socks; brown loafers. Mixed skinned torso, limbs and skirt with rigid hair, hands and shoes.",
+   "effort": "max",
+   "settings": "OpenRouter provider; PI_REASONING_LEVEL=max; local Chrome/Playwright preview",
+   "web access off": "no",
+   "submitted by": "Sirus"
+  },
+  "task_sha256": "5c88eec2ffe3",
+  "has_code": true,
+  "errors": [],
+  "dir": "runs/mistral-5-nano/1"
+ },
+ {
   "slug": "qwen4-35b-a3b-ap-abliterated",
   "sample": 1,
   "date": "2026-12-11",
