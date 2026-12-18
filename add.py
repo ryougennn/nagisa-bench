@@ -11,7 +11,8 @@ import argparse, datetime, hashlib, json, re, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-FIELDS = ("model", "harness", "features", "effort", "settings", "web access off", "submitted by")
+FIELDS = ("model", "harness", "features", "effort", "settings", "web access off", "submitted by",
+          "input tokens", "output tokens", "cached tokens", "estimated price")
 
 
 def read_kit(path):

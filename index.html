@@ -1714,6 +1714,12 @@ function renderCard(r, palette) {
     ? (sub.effort === "effort not given" ? sub.effort : `${sub.effort} effort`)
     : "";
 
+  // token counts arrive as free text ("1234567", "1,234,567", "unknown"); compact the numeric ones
+  const known = v => v && v.toLowerCase() !== "unknown";
+  const tok = v => isNaN(+v.replace(/[,_\s]/g, "")) ? v : new Intl.NumberFormat("en", { notation: "compact" }).format(+v.replace(/[,_\s]/g, ""));
+  const tokenText = [["input tokens", "in"], ["output tokens", "out"], ["cached tokens", "cached"]]
+    .filter(([k]) => known(sub[k])).map(([k, unit]) => `${tok(sub[k])} ${unit}`).join(" · ");
+
   return `<button class="card" type="button" data-dir="${esc(r.dir)}" data-label="${label}" data-features="${esc(sub.features || "")}" ${r.has_code ? "" : "disabled"}>
     <div class="card-media">
       ${pic}
@@ -1734,6 +1740,8 @@ function renderCard(r, palette) {
       <div class="card-tags">
         ${effortText ? `<span class="meta-chip effort">${esc(effortText)}</span>` : ""}
         ${sub.harness ? `<span class="meta-chip">${esc(sub.harness)}</span>` : ""}
+        ${tokenText ? `<span class="meta-chip" title="tokens">${esc(tokenText)}</span>` : ""}
+        ${known(sub["estimated price"]) ? `<span class="meta-chip" title="estimated price">${esc(sub["estimated price"])}</span>` : ""}
         ${sub["submitted by"] ? `<span class="meta-chip submitter">by ${esc(sub["submitted by"])}</span>` : ""}
         <span class="meta-date">${esc(r.date)}</span>
       </div>

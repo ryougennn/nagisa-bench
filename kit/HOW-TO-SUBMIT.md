@@ -12,5 +12,6 @@ Thanks for helping! One run takes one fresh agent session.
    - "effort": the reasoning or thinking level, as your tool names it (e.g. "high"), or "default";
    - "settings": anything else you changed from the default, or "default";
    - "web access off": "yes" if web tools were off;
-   - "submitted by": the name to credit on the site, or leave it blank.
+   - "submitted by": the name to credit on the site, or leave it blank;
+   - "input tokens", "output tokens", "cached tokens" (input read from cache), "estimated price" (e.g. "$1.20"): the session's totals as your tool reports them (in Claude Code, `/cost`), or "unknown".
 6. Run `python3 pack.py` again (it picks up your edits to submission.json) and send back `submission.zip`.

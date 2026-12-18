@@ -1,0 +1,21 @@
+{
+ "slug": "gemini-helium",
+ "sample": 1,
+ "date": "2026-12-18",
+ "submission": {
+  "model": "Gemini Helium",
+  "harness": "Antigravity",
+  "features": "Mixed rig (skinned torso/blazer/sailor collar/pleated skirt/sleeves/legs + rigid sculpted head, hair, face, hands, and penny loafers). Identifying features: Nagisa Furukawa's chestnut-brown bob hair with glossy halo texture, asymmetric right-side fluffy puff, layered feathered bangs, small red-pink hair ribbon bow on left side, two tall arched ahoge hair antennae, large warm amber-brown Key/Clannad anime eyes with star sparkles and dual white highlights, luminous self-lit anime face with animated eyelid shutters, dynamic lash curves, eyebrows, blush, and redrawn mouth canvas for blinking and smiling, dark blue ribbed turtleneck, white sailor collar with double crimson-rose stripes (front V and rectangular back flap), cream blazer with three pearl buttons, welt pockets, inverted-V front hem split, and procedural Hikarizaka High School shield emblem crest on left chest, wide white double-striped bell cuffs, 18-pleat navy skirt with aligned baked AO and leg-weighted front hem, white below",
+  "effort": "xhigh",
+  "settings": "default",
+  "web access off": "no",
+  "submitted by": "Kellen",
+  "input tokens": "317516",
+  "output tokens": "133355",
+  "cached tokens": "7852072",
+  "estimated price": "$2.07"
+ },
+ "task_sha256": "5c88eec2ffe3",
+ "has_code": true,
+ "errors": []
+}
