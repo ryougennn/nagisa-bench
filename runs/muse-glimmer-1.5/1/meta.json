@@ -1,0 +1,17 @@
+{
+ "slug": "muse-glimmer-1.5",
+ "sample": 1,
+ "date": "2026-12-19",
+ "submission": {
+  "model": "meta/muse-glimmer-1.5",
+  "harness": "pi 1.10.0",
+  "features": "Brown shoulder-length hair with bangs, side/back locks and two thin antennae loops; large amber-brown anime eyes with highlights, blush and small red hair tie; cream blazer cardigan with buttons, pockets and canvas-drawn school crest; white sailor collar with red stripes over a navy turtleneck; navy pleated skirt; white knee-high socks and brown loafers. Rig is rigid parts parented to the required bones (no skinning). Face via eyelid/eye-scale blink and neutral/open-smile mouth swap.",
+  "effort": "xhigh",
+  "settings": "Provider: openrouter. Reasoning level xhigh. Web search/fetch tools were available in the harness but were not used, per the task rules. Previewed with py build.py and headless Edge screenshots at t=0, 1.9, 4.5 and 6.5.",
+  "web access off": "no",
+  "submitted by": "Sirus"
+ },
+ "task_sha256": "5c88eec2ffe3",
+ "has_code": true,
+ "errors": []
+}
